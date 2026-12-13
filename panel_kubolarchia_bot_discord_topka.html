@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KubolArchia — Panel Bota Discord &amp; Topka Bogaczy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bgMain: '#12151c',
+            bgCard: '#1b202b',
+            bgInput: '#141821',
+            accentPurple: '#a855f7',
+            accentTeal: '#2dd4bf',
+            discordBg: '#313338',
+            discordEmbed: '#2b2d31',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#12151c] text-slate-100 font-sans min-h-screen antialiased selection:bg-purple-500/30 selection:text-teal-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#12151c]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-teal-400 flex items-center justify-center shadow-lg shadow-purple-500/20 shrink-0">
+          <svg class="w-6 h-6 text-[#12151c]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-fuchsia-300 to-teal-300 bg-clip-text text-transparent">
+            KubolArchia Panel
+          </h1>
+          <p class="text-xs text-slate-400">Prawdziwe dane na żywo • Zero fake graczy • Bot Discord</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="header-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[#1b202b] border border-slate-700/80 text-slate-300">
+          <span id="header-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="header-status-text">Status nie sprawdzony</span>
+        </span>
+        <button id="btn-reset-storage" type="button" title="Wyczyść zapisane ustawienia lokalne"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#1b202b] hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-slate-200 transition">
+          Reset ustawień
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <nav class="flex gap-1 sm:gap-2 overflow-x-auto pb-0" aria-label="Zakładki panelu">
+        <button type="button" data-tab="status"
+          class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition whitespace-nowrap border-purple-500 text-teal-300">
+          1. Status i /odpalserwer
+        </button>
+        <button type="button" data-tab="topka"
+          class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition whitespace-nowrap border-transparent text-slate-400 hover:text-slate-200">
+          2. Topka Bogaczy (JSON &amp; Embed)
+        </button>
+        <button type="button" data-tab="discord"
+          class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 transition whitespace-nowrap border-transparent text-slate-400 hover:text-slate-200">
+          3. Discord &amp; Generator Bota
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: STATUS I /ODPALSERWER ==================== -->
+    <section id="tab-status" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Live Server Status Card -->
+        <div class="lg:col-span-7 bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+                Status serwera Minecraft (na żywo)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Prawdziwe zapytanie do <code class="text-teal-300">api.mcsrvstat.us/3/</code></p>
+            </div>
+          </div>
+
+          <!-- IP Input + Check Button -->
+          <div class="flex flex-col sm:flex-row gap-3 mb-6">
+            <div class="flex-1">
+              <label for="input-server-ip" class="block text-xs font-medium text-slate-400 mb-1.5">Adres IP serwera</label>
+              <input id="input-server-ip" type="text" value="KubolArchia.aternos.me" placeholder="np. KubolArchia.aternos.me"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition" />
+            </div>
+            <div class="flex items-end">
+              <button id="btn-check-status" type="button"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 hover:from-purple-500 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2">
+                <svg id="status-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>Sprawdź na żywo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Result Box -->
+          <div id="status-result-box" class="rounded-2xl bg-[#141821] border border-slate-800 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div class="flex items-center gap-3">
+                <div id="status-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700">
+                  NIE SPRAWDZONO
+                </div>
+                <span id="status-checked-at" class="text-xs text-slate-500">Kliknij „Sprawdź na żywo”</span>
+              </div>
+              <span id="status-ip-display" class="font-mono text-xs text-purple-300">KubolArchia.aternos.me</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-[#1b202b] border border-slate-800/80">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Gracze</p>
+                <p id="status-players" class="text-base font-bold text-white mt-1">—</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#1b202b] border border-slate-800/80">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Wersja</p>
+                <p id="status-version" class="text-base font-bold text-white mt-1 truncate">—</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#1b202b] border border-slate-800/80 col-span-2 sm:col-span-1">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400">Port / Host</p>
+                <p id="status-port" class="text-sm font-mono text-teal-300 mt-1 truncate">—</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">MOTD / Odpowiedź API</p>
+              <div id="status-motd" class="p-3 rounded-xl bg-[#1b202b] border border-slate-800/80 font-mono text-xs text-slate-300 whitespace-pre-wrap break-words">
+                Oczekiwanie na sprawdzenie statusu...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opis serwera & /odpalserwer Card -->
+        <div class="lg:col-span-5 bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-5">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+              Opis serwera i /odpalserwer
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Ustawienia trafią bezpośrednio do generatora bota.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="input-server-desc" class="block text-xs font-medium text-slate-300 mb-1.5">Opis serwera KubolArchia</label>
+              <textarea id="input-server-desc" rows="3"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition">Serwer Minecraft KubolArchia — ekonomia, rywalizacja o topkę bogaczy i wspólna gra!</textarea>
+            </div>
+
+            <div>
+              <label for="input-odpal-msg" class="block text-xs font-medium text-slate-300 mb-1.5">Wiadomość dla komendy <code class="text-teal-300">/odpalserwer</code></label>
+              <textarea id="input-odpal-msg" rows="3"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 transition">Prośba o uruchomienie serwera KubolArchia! Jeśli serwer jest offline, administrator może go włączyć w panelu Aternos.</textarea>
+            </div>
+
+            <!-- Optional Aternos Fields -->
+            <div class="p-4 rounded-xl bg-[#141821] border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Opcjonalne pola Aternos</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Nieobowiązkowe</span>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                Możesz zostawić puste — bot i strona działają poprawnie bez nich i nie zapisują wrażliwych sekretów w przeglądarce.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="input-aternos-user" class="block text-[11px] text-slate-400 mb-1">Nazwa / link panelu (opcjonalnie)</label>
+                  <input id="input-aternos-user" type="text" placeholder="np. aternos.org/server/"
+                    class="w-full px-3 py-2 rounded-lg bg-[#1b202b] border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label for="input-aternos-note" class="block text-[11px] text-slate-400 mb-1">Notatka dla admina (opcjonalnie)</label>
+                  <input id="input-aternos-note" type="text" placeholder="np. @Admin odpal serwer"
+                    class="w-full px-3 py-2 rounded-lg bg-[#1b202b] border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TOPKA BOGACZY (JSON & EMBED) ==================== -->
+    <section id="tab-topka" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Endpoint + Manual Editor + Player List -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Endpoint Fetch Card -->
+          <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+                Źródło danych: <code class="text-teal-300 font-mono text-base">topka.json</code>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">Wklej prawdziwy link (np. Raw z GitHuba), aby pobrać listę graczy na żywo.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="input-json-url" type="url" placeholder="https://raw.githubusercontent.com/twoj-nick/repo/main/topka.json"
+                class="flex-1 px-4 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400 transition" />
+              <button id="btn-fetch-json" type="button"
+                class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-[#12151c] font-bold text-sm transition shrink-0 flex items-center justify-center gap-2">
+                <span>Pobierz z endpointu</span>
+              </button>
+            </div>
+            <div id="json-fetch-status" class="hidden text-xs px-3 py-2 rounded-xl border"></div>
+          </div>
+
+          <!-- Manual Player Form Card -->
+          <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Prawdziwi gracze (ręczna edycja)</h3>
+                <p class="text-xs text-slate-400">Automatyczne sortowanie od najwyższego salda.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="input-currency" class="text-xs text-slate-400">Waluta:</label>
+                <input id="input-currency" type="text" value="$" maxlength="8"
+                  class="w-16 px-2.5 py-1.5 rounded-lg bg-[#141821] border border-slate-700/80 text-sm text-center font-bold text-teal-300 focus:outline-none focus:border-purple-500" />
+              </div>
+            </div>
+
+            <form id="form-add-player" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <input id="input-player-nick" type="text" required placeholder="Nick gracza (np. Kubol1627)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+              </div>
+              <div class="sm:col-span-4">
+                <input id="input-player-balance" type="number" step="any" min="0" required placeholder="Saldo (np. 1500)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+              </div>
+              <div class="sm:col-span-3">
+                <button type="submit"
+                  class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition">
+                  + Dodaj
+                </button>
+              </div>
+            </form>
+
+            <!-- Players List -->
+            <div id="players-list-container" class="space-y-2">
+              <!-- Rendered by JS -->
+            </div>
+
+            <!-- Export / JSON Actions -->
+            <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-copy-json" type="button"
+                  class="px-4 py-2 rounded-xl bg-[#141821] hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-teal-300 transition">
+                  Kopiuj topka.json
+                </button>
+                <button id="btn-download-json" type="button"
+                  class="px-4 py-2 rounded-xl bg-[#141821] hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-purple-300 transition">
+                  Pobierz topka.json
+                </button>
+              </div>
+              <button id="btn-clear-players" type="button"
+                class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 transition">
+                Wyczyść listę
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Discord Embed Preview -->
+        <div class="lg:col-span-5">
+          <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl sticky top-32 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Podgląd Embeda Discord</h3>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30 font-medium">
+                Na żywo
+              </span>
+            </div>
+
+            <!-- Discord Dark Mode Mockup -->
+            <div class="rounded-2xl bg-[#313338] p-4 border border-slate-800/80 shadow-inner">
+              <!-- Bot Header -->
+              <div class="flex items-center gap-2.5 mb-2.5">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-teal-400 flex items-center justify-center text-xs font-extrabold text-[#12151c] shrink-0">
+                  KA
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-semibold text-white">KubolArchia Bot</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-[#5865f2] text-white leading-none">APP</span>
+                  <span class="text-[11px] text-[#949ba4]">Dziś o <span id="embed-preview-time">19:51</span></span>
+                </div>
+              </div>
+
+              <!-- Embed Box -->
+              <div class="ml-0 sm:ml-11 rounded-md bg-[#2b2d31] border-l-4 border-l-purple-500 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-bold text-white">🏆 Topka Bogaczy — KubolArchia</h4>
+                </div>
+                <div id="embed-preview-body" class="text-xs text-[#dbdee1] space-y-1.5 font-sans leading-relaxed">
+                  <!-- Rendered by JS -->
+                </div>
+                <div class="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#949ba4]">
+                  <span id="embed-preview-footer-ip">IP: KubolArchia.aternos.me</span>
+                  <span id="embed-preview-footer-date">Aktualizacja: brak</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400">
+              Dokładnie ten embed zostanie wysłany przez Webhook lub przez wygenerowanego bota <code class="text-teal-300">bot.js</code>.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DISCORD & GENERATOR BOTA ==================== -->
+    <section id="tab-discord" class="tab-panel hidden space-y-6">
+
+      <!-- Webhook & Channel Config Card -->
+      <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+            Konfiguracja Discord i wysyłka na żywo
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Podaj ID kanału do kodu bota oraz opcjonalny Discord Webhook URL, aby wysłać prawdziwą topkę prosto z tej strony.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="input-channel-id" class="block text-xs font-medium text-slate-300 mb-1.5">ID kanału topki bogaczy</label>
+            <input id="input-channel-id" type="text" value="1581711189358944326" placeholder="1581711189358944326"
+              class="w-full px-4 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 font-mono text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+          </div>
+
+          <div>
+            <label for="input-webhook-url" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Discord Webhook URL <span class="text-slate-500">(opcjonalnie, nie zapisywany w localStorage)</span>
+            </label>
+            <input id="input-webhook-url" type="password" placeholder="https://discord.com/api/webhooks/..."
+              class="w-full px-4 py-2.5 rounded-xl bg-[#141821] border border-slate-700/80 font-mono text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400" />
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button id="btn-send-webhook" type="button"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 hover:from-purple-500 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-purple-600/20 transition flex items-center justify-center gap-2">
+            <span>Wyślij prawdziwą topkę na Discorda</span>
+          </button>
+          <span id="webhook-status-msg" class="text-xs text-slate-400"></span>
+        </div>
+      </div>
+
+      <!-- Generated Bot Code Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- bot.js -->
+        <div class="lg:col-span-8 bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white font-mono">bot.js <span class="text-xs font-sans font-normal text-teal-300">(discord.js v14)</span></h3>
+              <p class="text-xs text-slate-400">Automatyczna godzinowa topka + komenda <code class="text-purple-300">/odpalserwer</code> bez fake danych.</p>
+            </div>
+            <button id="btn-copy-botjs" type="button"
+              class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition">
+              Kopiuj bot.js
+            </button>
+          </div>
+          <pre class="rounded-xl bg-[#141821] border border-slate-800 p-4 overflow-x-auto max-h-[460px] text-xs font-mono text-slate-200 leading-relaxed"><code id="code-botjs"></code></pre>
+        </div>
+
+        <!-- .env & Quick Run Guide -->
+        <div class="lg:col-span-4 space-y-6">
+          <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white font-mono">.env</h3>
+              <button id="btn-copy-env" type="button"
+                class="px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-[#12151c] text-xs font-bold transition">
+                Kopiuj .env
+              </button>
+            </div>
+            <pre class="rounded-xl bg-[#141821] border border-slate-800 p-4 overflow-x-auto text-xs font-mono text-teal-200 leading-relaxed"><code id="code-env"></code></pre>
+          </div>
+
+          <div class="bg-[#1b202b] border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            <h4 class="text-sm font-bold text-white">Jak uruchomić bota?</h4>
+            <ol class="text-xs text-slate-300 space-y-2 list-decimal list-inside">
+              <li>Zainstaluj Node.js (v18+).</li>
+              <li>W folderze projektu wpisz:<br />
+                <code class="block mt-1 px-2.5 py-1.5 rounded-lg bg-[#141821] text-teal-300 font-mono">npm init -y &amp;&amp; npm i discord.js dotenv</code>
+              </li>
+              <li>Zapisz pliki <code class="text-purple-300">bot.js</code> oraz <code class="text-purple-300">.env</code> (wklej swój token).</li>
+              <li>Uruchom komendą:<br />
+                <code class="block mt-1 px-2.5 py-1.5 rounded-lg bg-[#141821] text-teal-300 font-mono">node bot.js</code>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * KubolArchia Panel — Główna logika aplikacji
+     * Zasada: ZERO fake danych. Lista graczy startuje pusta ([]),
+     * a status serwera pobierany jest wyłącznie z prawdziwego API mcsrvstat.us.
+     */
+
+    const STORAGE_KEY = 'kubolarchia_panel_config_v1';
+
+    // Domyślny stan aplikacji (bez żadnych fikcyjnych graczy)
+    const defaultState = {
+      serverIp: 'KubolArchia.aternos.me',
+      serverDesc: 'Serwer Minecraft KubolArchia — ekonomia, rywalizacja o topkę bogaczy i wspólna gra!',
+      odpalMsg: 'Prośba o uruchomienie serwera KubolArchia! Jeśli serwer jest offline, administrator może go włączyć w panelu Aternos.',
+      aternosUser: '',
+      aternosNote: '',
+      jsonUrl: '',
+      currency: '$',
+      channelId: '1581711189358944326',
+      updatedAt: null,
+      players: [] // KRYTYCZNE: pusta lista na start, zero fake danych
+    };
+
+    let state = loadState();
+
+    // ==================== POMOCNIKI (TOAST, KOPIOWANIE, ESCAPE) ====================
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-[#1b202b] border-teal-500/60 text-teal-200',
+        error: 'bg-[#1b202b] border-rose-500/60 text-rose-200',
+        info: 'bg-[#1b202b] border-purple-500/60 text-purple-200'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Bezpieczne kopiowanie do schowka działające również w iFrame
+    function copyToClipboard(text, successMsg = 'Skopiowano do schowka!') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg, 'success');
+        } else {
+          showToast('Nie udało się skopiować automatycznie.', 'error');
+        }
+      } catch (err) {
+        showToast('Błąd kopiowania: ' + err.message, 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString('pl-PL');
+    }
+
+    // ==================== LOCAL STORAGE ====================
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState, players: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          players: Array.isArray(parsed.players) ? parsed.players : []
+        };
+      } catch {
+        return { ...defaultState, players: [] };
+      }
+    }
+
+    function saveState() {
+      try {
+        // Nie zapisujemy wrażliwego Webhook URL w localStorage
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Błąd zapisu localStorage:', err);
+      }
+    }
+
+    // ==================== ZAKŁADKI (TABS) ====================
+
+    function initTabs() {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          buttons.forEach(b => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle('border-purple-500', active);
+            b.classList.toggle('text-teal-300', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-slate-400', !active);
+          });
+          panels.forEach(p => {
+            p.classList.toggle('hidden', p.id !== `tab-${target}`);
+          });
+        });
+      });
+    }
+
+    // ==================== STATUS SERWERA (MCSRVSTAT.US) ====================
+
+    async function checkServerStatus() {
+      const ip = (state.serverIp || '').trim();
+      if (!ip) {
+        showToast('Wpisz adres IP serwera przed sprawdzeniem.', 'error');
+        return;
+      }
+
+      const spinner = document.getElementById('status-spinner');
+      const btn = document.getElementById('btn-check-status');
+      const badge = document.getElementById('status-badge');
+      const checkedAt = document.getElementById('status-checked-at');
+      const ipDisplay = document.getElementById('status-ip-display');
+      const playersEl = document.getElementById('status-players');
+      const versionEl = document.getElementById('status-version');
+      const portEl = document.getElementById('status-port');
+      const motdEl = document.getElementById('status-motd');
+
+      const headerDot = document.getElementById('header-status-dot');
+      const headerText = document.getElementById('header-status-text');
+
+      spinner.classList.remove('hidden');
+      btn.disabled = true;
+      ipDisplay.textContent = ip;
+
+      try {
+        const response = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(ip)}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} (${response.statusText})`);
+        }
+        const data = await response.json();
+        const nowStr = new Date().toLocaleTimeString('pl-PL');
+        checkedAt.textContent = `Sprawdzono: ${nowStr}`;
+
+        if (data.online === true) {
+          badge.textContent = 'ONLINE';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/40';
+          headerDot.className = 'w-2 h-2 rounded-full bg-teal-400 animate-pulse';
+          headerText.textContent = `ONLINE (${data.players?.online ?? 0}/${data.players?.max ?? '?'})`;
+
+          playersEl.textContent = `${data.players?.online ?? 0} / ${data.players?.max ?? '?'}`;
+          versionEl.textContent = data.version || 'Nieznana';
+          portEl.textContent = `${data.ip || ip}:${data.port || 25565}`;
+          motdEl.textContent = (data.motd?.clean && data.motd.clean.length)
+            ? data.motd.clean.join('\n')
+            : 'Brak MOTD z serwera.';
+          showToast(`Serwer ${ip} jest ONLINE!`, 'success');
+        } else {
+          badge.textContent = 'OFFLINE';
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          headerDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          headerText.textContent = 'OFFLINE';
+
+          playersEl.textContent = '0 / 0';
+          versionEl.textContent = 'Serwer wyłączony';
+          portEl.textContent = data.hostname ? `${data.hostname}:${data.port || 25565}` : ip;
+          const debugInfo = data.debug ? `API online: false | ping: ${data.debug.ping} | query: ${data.debug.query}` : 'API zwróciło online: false';
+          motdEl.textContent = `Serwer jest obecnie OFFLINE.\nSzczegóły odpowiedzi API: ${debugInfo}`;
+          showToast(`Serwer ${ip} jest obecnie OFFLINE.`, 'info');
+        }
+      } catch (err) {
+        badge.textContent = 'BŁĄD API';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        headerDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        headerText.textContent = 'Błąd sprawdzania';
+        motdEl.textContent = `Nie udało się pobrać statusu z api.mcsrvstat.us: ${err.message}`;
+        showToast('Błąd pobierania statusu: ' + err.message, 'error');
+      } finally {
+        spinner.classList.add('hidden');
+        btn.disabled = false;
+      }
+    }
+
+    // ==================== TOPKA BOGACZY & JSON ====================
+
+    function getSortedPlayers() {
+      return [...state.players].sort((a, b) => Number(b.balance) - Number(a.balance));
+    }
+
+    function buildTopkaJsonObject() {
+      return {
+        server: 'KubolArchia',
+        ip: state.serverIp || 'KubolArchia.aternos.me',
+        currency: state.currency || '$',
+        updatedAt: state.updatedAt,
+        players: getSortedPlayers().map(p => ({
+          nick: p.nick,
+          balance: Number(p.balance)
+        }))
+      };
+    }
+
+    function renderPlayersAndEmbed() {
+      const container = document.getElementById('players-list-container');
+      const embedBody = document.getElementById('embed-preview-body');
+      const embedFooterIp = document.getElementById('embed-preview-footer-ip');
+      const embedFooterDate = document.getElementById('embed-preview-footer-date');
+      const embedTime = document.getElementById('embed-preview-time');
+
+      const sorted = getSortedPlayers();
+      const currency = state.currency || '$';
+
+      embedTime.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+      embedFooterIp.textContent = `IP: ${state.serverIp || 'KubolArchia.aternos.me'}`;
+      embedFooterDate.textContent = state.updatedAt
+        ? `Aktualizacja: ${new Date(state.updatedAt).toLocaleString('pl-PL')}`
+        : 'Aktualizacja: brak danych';
+
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-xl bg-[#141821] border border-dashed border-slate-700 text-center">
+            <p class="text-sm font-medium text-slate-300">Brak danych — podepnij link do topka.json albo dodaj prawdziwych graczy ręcznie</p>
+            <p class="text-xs text-slate-500 mt-1">Lista startuje pusta (zero fake danych).</p>
+          </div>
+        `;
+        embedBody.innerHTML = `
+          <p class="text-[#949ba4] italic">Brak danych graczy. Podepnij plik topka.json lub dodaj prawdziwych graczy w panelu.</p>
+        `;
+        return;
+      }
+
+      // Renderowanie listy graczy w edytorze
+      container.innerHTML = sorted.map((player, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        return `
+          <div class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#141821] border border-slate-800 hover:border-slate-700 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-sm font-bold w-7 text-center shrink-0 text-purple-300">${medal}</span>
+              <span class="text-sm font-semibold text-white truncate">${escapeHtml(player.nick)}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono text-sm font-bold text-teal-300">${formatNumber(player.balance)} ${escapeHtml(currency)}</span>
+              <button type="button" data-remove-nick="${escapeHtml(player.nick)}"
+                class="remove-player-btn px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Usuń gracza">
+                ✕
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Podpinanie przycisków usuwania
+      container.querySelectorAll('.remove-player-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nickToRemove = btn.getAttribute('data-remove-nick');
+          state.players = state.players.filter(p => p.nick !== nickToRemove);
+          state.updatedAt = new Date().toISOString();
+          saveState();
+          renderPlayersAndEmbed();
+          showToast(`Usunięto gracza ${nickToRemove}.`, 'info');
+        });
+      });
+
+      // Renderowanie podglądu Embeda Discord
+      embedBody.innerHTML = sorted.slice(0, 10).map((player, idx) => {
+        const rank = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `**#${idx + 1}**`;
+        return `
+          <div class="flex items-center justify-between gap-2 py-0.5">
+            <span>${rank} <strong class="text-white">${escapeHtml(player.nick)}</strong></span>
+            <span class="font-mono text-teal-300 font-semibold">${formatNumber(player.balance)} ${escapeHtml(currency)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchTopkaFromUrl() {
+      const url = (state.jsonUrl || '').trim();
+      const statusEl = document.getElementById('json-fetch-status');
+
+      if (!url) {
+        showToast('Wklej najpierw adres URL do pliku topka.json.', 'error');
+        return;
+      }
+
+      statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-slate-800/50 border-slate-700 text-slate-300';
+      statusEl.textContent = 'Pobieranie danych z endpointu...';
+      statusEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText})`);
+        }
+        const data = await res.json();
+        if (!data || !Array.isArray(data.players)) {
+          throw new Error('Plik JSON nie zawiera tablicy "players".');
+        }
+
+        state.players = data.players
+          .filter(p => p && typeof p.nick === 'string' && !isNaN(Number(p.balance)))
+          .map(p => ({ nick: p.nick.trim(), balance: Number(p.balance) }));
+
+        if (typeof data.currency === 'string' && data.currency.trim()) {
+          state.currency = data.currency.trim();
+          document.getElementById('input-currency').value = state.currency;
+        }
+        state.updatedAt = data.updatedAt || new Date().toISOString();
+
+        saveState();
+        renderPlayersAndEmbed();
+        renderBotCode();
+
+        statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-teal-500/10 border-teal-500/40 text-teal-300';
+        statusEl.textContent = `Pobrano poprawnie! Załadowano graczy: ${state.players.length}.`;
+        showToast(`Załadowano ${state.players.length} graczy z endpointu.`, 'success');
+      } catch (err) {
+        statusEl.className = 'text-xs px-3 py-2 rounded-xl border bg-rose-500/10 border-rose-500/40 text-rose-300';
+        statusEl.textContent = `Błąd pobierania JSON: ${err.message}`;
+        showToast('Błąd pobierania topka.json: ' + err.message, 'error');
+      }
+    }
+
+    // ==================== WYSYŁKA WEBHOOKA DISCORD ====================
+
+    async function sendWebhookToDiscord() {
+      const webhookUrl = document.getElementById('input-webhook-url').value.trim();
+      const statusMsg = document.getElementById('webhook-status-msg');
+
+      if (!webhookUrl) {
+        showToast('Wklej najpierw Discord Webhook URL.', 'error');
+        statusMsg.textContent = 'Brak adresu Webhook URL.';
+        statusMsg.className = 'text-xs text-rose-400';
+        return;
+      }
+
+      const sorted = getSortedPlayers();
+      const currency = state.currency || '$';
+      const description = sorted.length > 0
+        ? sorted.slice(0, 10).map((p, i) => {
+            const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**#${i + 1}**`;
+            return `${medal} **${p.nick}** — \`${formatNumber(p.balance)} ${currency}\``;
+          }).join('\n')
+        : '_Brak danych graczy w topka.json._';
+
+      const payload = {
+        username: 'KubolArchia Bot',
+        embeds: [
+          {
+            title: '🏆 Topka Bogaczy — KubolArchia',
+            description: description,
+            color: 0xa855f7,
+            footer: {
+              text: `IP: ${state.serverIp || 'KubolArchia.aternos.me'}`
+            },
+            timestamp: new Date().toISOString()
+          }
+        ]
+      };
+
+      statusMsg.textContent = 'Wysyłanie na Discorda...';
+      statusMsg.className = 'text-xs text-slate-300';
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status} ${errText ? '— ' + errText.slice(0, 120) : ''}`);
+        }
+
+        statusMsg.textContent = `Wysłano pomyślnie! (HTTP ${res.status})`;
+        statusMsg.className = 'text-xs text-teal-300 font-medium';
+        showToast('Prawdziwa topka została wysłana na Discorda!', 'success');
+      } catch (err) {
+        statusMsg.textContent = `Błąd wysyłki: ${err.message}`;
+        statusMsg.className = 'text-xs text-rose-400 font-medium';
+        showToast('Nie udało się wysłać Webhooka.', 'error');
+      }
+    }
+
+    // ==================== GENERATOR KODU BOTA (NODE.JS + .ENV) ====================
+
+    function renderBotCode() {
+      const ip = state.serverIp || 'KubolArchia.aternos.me';
+      const channelId = state.channelId || '1581711189358944326';
+      const jsonUrl = state.jsonUrl || 'TUTAJ_WKLEJ_RAW_LINK_DO_TOPKA_JSON';
+      const desc = (state.serverDesc || '').replace(/`/g, "'");
+      const odpalMsg = (state.odpalMsg || '').replace(/`/g, "'");
+
+      const envContent = `DISCORD_TOKEN=TUTAJ_WKLEJ_TOKEN
+TOPKA_CHANNEL_ID=${channelId}
+SERVER_IP=${ip}
+TOPKA_JSON_URL=${jsonUrl}
+`;
+
+      const botJsContent = `require('dotenv').config();
+const { Client, GatewayIntentBits, EmbedBuilder, REST, Routes, SlashCommandBuilder } = require('discord.js');
+
+const TOKEN = process.env.DISCORD_TOKEN;
+const CHANNEL_ID = process.env.TOPKA_CHANNEL_ID || '${channelId}';
+const SERVER_IP = process.env.SERVER_IP || '${ip}';
+const TOPKA_JSON_URL = process.env.TOPKA_JSON_URL || '';
+
+const SERVER_DESC = \`${desc}\`;
+const ODPAL_MSG = \`${odpalMsg}\`;
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds]
+});
+
+// Pobiera prawdziwe dane graczy z topka.json (zero fake danych)
+async function buildTopkaEmbed() {
+  if (!TOPKA_JSON_URL || TOPKA_JSON_URL.includes('TUTAJ_WKLEJ')) {
+    return new EmbedBuilder()
+      .setTitle('🏆 Topka Bogaczy — KubolArchia')
+      .setColor(0xa855f7)
+      .setDescription('Brak skonfigurowanego linku TOPKA_JSON_URL w pliku .env.')
+      .setFooter({ text: \`IP: \${SERVER_IP}\` })
+      .setTimestamp();
+  }
+
+  const res = await fetch(TOPKA_JSON_URL);
+  if (!res.ok) throw new Error(\`Błąd pobierania topka.json: HTTP \${res.status}\`);
+  const data = await res.json();
+  const players = Array.isArray(data.players)
+    ? [...data.players].sort((a, b) => Number(b.balance) - Number(a.balance))
+    : [];
+  const currency = data.currency || '$';
+
+  const descText = players.length > 0
+    ? players.slice(0, 10).map((p, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : \`**#\${i + 1}**\`;
+        return \`\${medal} **\${p.nick}** — \\\`\${Number(p.balance).toLocaleString('pl-PL')} \${currency}\\\`\`;
+      }).join('\\n')
+    : 'Brak danych graczy w pliku topka.json.';
+
+  return new EmbedBuilder()
+    .setTitle('🏆 Topka Bogaczy — KubolArchia')
+    .setColor(0xa855f7)
+    .setDescription(descText)
+    .setFooter({ text: \`IP: \${SERVER_IP}\` })
+    .setTimestamp();
+}
+
+// Wysyła godzinową topkę na wskazany kanał
+async function sendHourlyTopka() {
+  try {
+    const channel = await client.channels.fetch(CHANNEL_ID);
+    if (!channel || !channel.isTextBased()) return;
+    const embed = await buildTopkaEmbed();
+    await channel.send({ embeds: [embed] });
+    console.log('[Topka] Wysłano aktualizację na kanał:', CHANNEL_ID);
+  } catch (err) {
+    console.error('[Topka] Błąd wysyłki:', err.message);
+  }
+}
+
+// Rejestracja komend slash (/odpalserwer, /topka)
+async function registerCommands() {
+  const commands = [
+    new SlashCommandBuilder()
+      .setName('odpalserwer')
+      .setDescription('Sprawdza prawdziwy status serwera KubolArchia i wysyła prośbę o uruchomienie'),
+    new SlashCommandBuilder()
+      .setName('topka')
+      .setDescription('Wyświetla aktualną topkę bogaczy z topka.json')
+  ].map(c => c.toJSON());
+
+  const rest = new REST({ version: '10' }).setToken(TOKEN);
+  await rest.put(Routes.applicationCommands(client.user.id), { body: commands });
+  console.log('[Bot] Zarejestrowano komendy /odpalserwer i /topka');
+}
+
+client.once('ready', async () => {
+  console.log(\`Zalogowano jako \${client.user.tag}\`);
+  await registerCommands();
+  // Godzinowa aktualizacja topki (co 60 minut)
+  setInterval(sendHourlyTopka, 60 * 60 * 1000);
+});
+
+client.on('interactionCreate', async (interaction) => {
+  if (!interaction.isChatInputCommand()) return;
+
+  if (interaction.commandName === 'topka') {
+    await interaction.deferReply();
+    try {
+      const embed = await buildTopkaEmbed();
+      await interaction.editReply({ embeds: [embed] });
+    } catch (err) {
+      await interaction.editReply(\`Nie udało się pobrać topki: \${err.message}\`);
+    }
+  }
+
+  if (interaction.commandName === 'odpalserwer') {
+    await interaction.deferReply();
+    try {
+      const res = await fetch(\`https://api.mcsrvstat.us/3/\${encodeURIComponent(SERVER_IP)}\`);
+      const status = await res.json();
+      const isOnline = status.online === true;
+
+      const embed = new EmbedBuilder()
+        .setTitle(isOnline ? '🟢 Serwer KubolArchia jest ONLINE' : '🔴 Serwer KubolArchia jest OFFLINE')
+        .setColor(isOnline ? 0x2dd4bf : 0xa855f7)
+        .setDescription(isOnline
+          ? \`Serwer już działa! Gracze online: **\${status.players?.online ?? 0}/\${status.players?.max ?? '?'}**\\n\${SERVER_DESC}\`
+          : ODPAL_MSG)
+        .addFields({ name: 'Adres IP', value: \`\\\`\${SERVER_IP}\\\`\`, inline: true })
+        .setTimestamp();
+
+      await interaction.editReply({ embeds: [embed] });
+    } catch (err) {
+      await interaction.editReply(\`Błąd sprawdzania statusu serwera: \${err.message}\`);
+    }
+  }
+});
+
+client.login(TOKEN);
+`;
+
+      document.getElementById('code-env').textContent = envContent;
+      document.getElementById('code-botjs').textContent = botJsContent;
+    }
+
+    // ==================== INICJALIZACJA I EVENTY ====================
+
+    function syncInputsFromState() {
+      document.getElementById('input-server-ip').value = state.serverIp;
+      document.getElementById('input-server-desc').value = state.serverDesc;
+      document.getElementById('input-odpal-msg').value = state.odpalMsg;
+      document.getElementById('input-aternos-user').value = state.aternosUser;
+      document.getElementById('input-aternos-note').value = state.aternosNote;
+      document.getElementById('input-json-url').value = state.jsonUrl;
+      document.getElementById('input-currency').value = state.currency;
+      document.getElementById('input-channel-id').value = state.channelId;
+    }
+
+    function bindEvents() {
+      // Pola konfiguracyjne aktualizujące stan na bieżąco
+      const bindings = [
+        ['input-server-ip', 'serverIp'],
+        ['input-server-desc', 'serverDesc'],
+        ['input-odpal-msg', 'odpalMsg'],
+        ['input-aternos-user', 'aternosUser'],
+        ['input-aternos-note', 'aternosNote'],
+        ['input-json-url', 'jsonUrl'],
+        ['input-currency', 'currency'],
+        ['input-channel-id', 'channelId']
+      ];
+
+      bindings.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          state[key] = el.value;
+          saveState();
+          renderPlayersAndEmbed();
+          renderBotCode();
+        });
+      });
+
+      // Sprawdzanie statusu serwera
+      document.getElementById('btn-check-status').addEventListener('click', checkServerStatus);
+
+      // Pobieranie topka.json z endpointu
+      document.getElementById('btn-fetch-json').addEventListener('click', fetchTopkaFromUrl);
+
+      // Dodawanie gracza ręcznie
+      document.getElementById('form-add-player').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nickInput = document.getElementById('input-player-nick');
+        const balInput = document.getElementById('input-player-balance');
+        const nick = nickInput.value.trim();
+        const balance = Number(balInput.value);
+
+        if (!nick || isNaN(balance) || balance < 0) {
+          showToast('Podaj poprawny nick i nieujemne saldo.', 'error');
+          return;
+        }
+
+        const existing = state.players.find(p => p.nick.toLowerCase() === nick.toLowerCase());
+        if (existing) {
+          existing.balance = balance;
+          showToast(`Zaktualizowano saldo gracza ${existing.nick}.`, 'success');
+        } else {
+          state.players.push({ nick, balance });
+          showToast(`Dodano gracza ${nick}.`, 'success');
+        }
+
+        state.updatedAt = new Date().toISOString();
+        nickInput.value = '';
+        balInput.value = '';
+        saveState();
+        renderPlayersAndEmbed();
+      });
+
+      // Kopiowanie topka.json
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(buildTopkaJsonObject(), null, 2);
+        copyToClipboard(jsonStr, 'Skopiowano topka.json do schowka!');
+      });
+
+      // Pobieranie topka.json jako plik
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(buildTopkaJsonObject(), null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'topka.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Pobrano plik topka.json!', 'success');
+      });
+
+      // Czyszczenie listy graczy
+      document.getElementById('btn-clear-players').addEventListener('click', () => {
+        if (state.players.length === 0) {
+          showToast('Lista graczy jest już pusta.', 'info');
+          return;
+        }
+        state.players = [];
+        state.updatedAt = null;
+        saveState();
+        renderPlayersAndEmbed();
+        showToast('Wyczyszczono listę graczy.', 'info');
+      });
+
+      // Wysyłka Webhooka na Discorda
+      document.getElementById('btn-send-webhook').addEventListener('click', sendWebhookToDiscord);
+
+      // Kopiowanie bot.js i .env
+      document.getElementById('btn-copy-botjs').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('code-botjs').textContent, 'Skopiowano kod bot.js!');
+      });
+      document.getElementById('btn-copy-env').addEventListener('click', () => {
+        copyToClipboard(document.getElementById('code-env').textContent, 'Skopiowano plik .env!');
+      });
+
+      // Reset ustawień localStorage
+      document.getElementById('btn-reset-storage').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = { ...defaultState, players: [] };
+        syncInputsFromState();
+        renderPlayersAndEmbed();
+        renderBotCode();
+        showToast('Przywrócono domyślne ustawienia.', 'info');
+      });
+    }
+
+    // Start aplikacji
+    window.addEventListener('DOMContentLoaded', () => {
+      initTabs();
+      syncInputsFromState();
+      bindEvents();
+      renderPlayersAndEmbed();
+      renderBotCode();
+    });
+  </script>
+</body>
+</html>
